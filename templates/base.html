@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CareTrack{% endblock %} · CareTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>tailwind.config={theme:{extend:{colors:{ink:'#193b38',forest:'#187568',mint:'#e8f5ef',coral:'#ea826a',sand:'#f7f8f3'}}}}</script>
+  <style>
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f7f8f3;color:#193b38} .nav-active{background:#e8f5ef;color:#187568;font-weight:650} .card{background:#fff;border:1px solid #e8ece6;border-radius:18px;box-shadow:0 5px 20px #183b3810} input,select,textarea{outline:none} input:focus,select:focus,textarea:focus{border-color:#187568!important;box-shadow:0 0 0 3px #18756818} .pill{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap}.status-completed{background:#e7f5ec;color:#247447}.status-overdue{background:#fff0ed;color:#be4f3b}.status-due-soon{background:#fff3da;color:#916415}.status-upcoming{background:#eef2f7;color:#58667d}
+  </style>
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="min-h-screen lg:flex">
+  <aside class="hidden lg:flex w-64 shrink-0 flex-col border-r border-emerald-950/5 bg-white px-5 py-7">
+    <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 px-3 mb-10"><span class="grid h-10 w-10 place-items-center rounded-2xl bg-forest text-white text-lg">✳</span><span><b class="text-xl tracking-tight">caretrack</b><small class="block text-xs text-slate-400">Health, held with care</small></span></a>
+    <p class="px-3 mb-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</p>
+    <nav class="space-y-1 text-sm"><a class="{{ 'nav-active' if request.endpoint=='dashboard' else '' }} flex rounded-xl px-3 py-3" href="{{ url_for('dashboard') }}">◫ <span class="ml-3">Overview</span></a><a class="{{ 'nav-active' if request.endpoint in ('children','child_detail') else '' }} flex rounded-xl px-3 py-3" href="{{ url_for('children') }}">♧ <span class="ml-3">Children</span></a></nav>
+    <div class="mt-auto rounded-2xl bg-mint p-4"><p class="text-xs font-bold text-forest">SDG 3 · Good health</p><p class="mt-2 text-xs leading-5 text-slate-500">Every child deserves a healthy start and a caring place to grow.</p></div>
+    <div class="mt-5 flex items-center gap-3 px-2"><div class="grid h-9 w-9 place-items-center rounded-full bg-[#f1dfd5] text-sm font-bold">{{ current_user.name[:1] }}</div><div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ current_user.name }}</p><p class="text-xs text-slate-400">{{ current_user.role }}</p></div><a title="Sign out" class="text-slate-400" href="{{ url_for('logout') }}">↗</a></div>
+  </aside>
+  <main class="min-w-0 flex-1"><header class="flex items-center justify-between border-b border-emerald-950/5 bg-white/80 px-5 py-4 backdrop-blur md:px-9"><div class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-forest text-white lg:hidden">✳</span><div><p class="text-sm font-semibold">{{ self.title()|striptags or 'Overview' }}</p><p class="text-xs text-slate-400">{{ today.strftime('%A, %d %B %Y') if today is defined else '' }}</p></div></div><div class="flex gap-2 text-xs"><a class="rounded-xl px-3 py-2 text-slate-500 hover:bg-sand lg:hidden" href="{{ url_for('children') }}">Children</a><a class="rounded-xl px-3 py-2 text-slate-500 hover:bg-sand lg:hidden" href="{{ url_for('logout') }}">Sign out</a><span class="hidden rounded-xl bg-mint px-3 py-2 font-medium text-forest sm:inline-flex">● Care team workspace</span></div></header>
+  <div class="mx-auto max-w-[1440px] p-5 md:p-9">
+  {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="mb-5 space-y-2">{% for category,message in messages %}<div class="rounded-xl px-4 py-3 text-sm {{ 'bg-red-50 text-red-700' if category=='error' else 'bg-emerald-50 text-emerald-800' }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}</div>
+  </main>
+</div>
+{% else %}{% block guest %}{% endblock %}{% endif %}
+{% block scripts %}{% endblock %}
+</body></html>
+
